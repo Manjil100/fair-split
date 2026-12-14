@@ -1,6 +1,7 @@
 // UI for Fair Split. All rendering uses textContent (never innerHTML with
 // user input), so a name like <img onerror=...> is shown as text, not run.
 import { balances, formatMoney, settleUp, toCents } from "./settle.js";
+import { load, save, shareLink } from "./storage.js";
 
 const EXAMPLE = {
   people: ["Asha", "Ben", "Chen", "Dev"],
@@ -24,6 +25,9 @@ function el(tag, props = {}, ...children) {
 
 function setState(next) {
   state = next;
+  save(state);
+  // A link someone opened is now out of date, so drop it from the address bar.
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   render();
 }
 
@@ -169,9 +173,21 @@ $("example").addEventListener("click", () => {
   setState(structuredClone(EXAMPLE));
 });
 
+$("share").addEventListener("click", async () => {
+  if (!state.people.length) return toast("Add some people first");
+  const link = shareLink(state);
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("Link copied. Anyone with it sees this group.");
+  } catch {
+    prompt("Copy this link:", link);
+  }
+});
+
 $("reset").addEventListener("click", () => {
   if (state.expenses.length && !confirm("Clear all people and expenses?")) return;
   setState({ people: [], expenses: [] });
 });
 
+state = load();
 render();
