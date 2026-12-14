@@ -7,6 +7,8 @@ everyone even.
 
 No sign-up, no server, no build step: plain HTML, CSS and JavaScript.
 
+<img src="docs/phone.png" alt="Fair Split on a phone in dark mode, with four people added and the expense form" width="300">
+
 ## Features
 
 - Add people and expenses, choosing who each cost is split between
