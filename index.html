@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fair Split: share costs, settle up fast</title>
+  <meta name="description" content="Split shared costs between flatmates or friends and settle up in the fewest payments.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Fair Split</h1>
+      <p class="tagline">Add who paid for what. Get the fewest payments to make it even.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="example" class="ghost">Load example</button>
+      <button type="button" id="share" class="ghost">Copy share link</button>
+      <button type="button" id="reset" class="ghost danger">Start over</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card" aria-labelledby="people-title">
+      <h2 id="people-title">1. People</h2>
+      <form id="person-form" class="inline">
+        <label class="sr-only" for="person-name">Name</label>
+        <input id="person-name" placeholder="Add a name" maxlength="24" autocomplete="off" required>
+        <button type="submit">Add</button>
+      </form>
+      <ul id="people" class="chips" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="expense-title">
+      <h2 id="expense-title">2. Add an expense</h2>
+      <form id="expense-form" class="stack">
+        <label>What for <input id="desc" placeholder="Groceries, petrol, power bill..." maxlength="40" required></label>
+        <div class="row">
+          <label>Amount ($) <input id="amount" inputmode="decimal" placeholder="45.90" required></label>
+          <label>Paid by <select id="paid-by" required></select></label>
+        </div>
+        <fieldset>
+          <legend>Split between</legend>
+          <div id="split-between" class="checks"></div>
+        </fieldset>
+        <p id="form-error" class="error" role="alert"></p>
+        <button type="submit">Add expense</button>
+      </form>
+    </section>
+
+    <section class="card wide" aria-labelledby="list-title">
+      <h2 id="list-title">Expenses <span id="total" class="muted"></span></h2>
+      <ul id="expenses" class="list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="balance-title">
+      <h2 id="balance-title">Balances</h2>
+      <ul id="balances" class="bars"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="settle-title">
+      <h2 id="settle-title">3. Settle up</h2>
+      <ol id="payments" class="payments"></ol>
+    </section>
+  </main>
+
+  <p id="toast" class="toast" role="status"></p>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
