@@ -155,3 +155,5 @@ legend { font-size: 0.9rem; color: var(--muted); padding: 0 4px; }
   .row { grid-template-columns: 1fr; }
   .bars li { grid-template-columns: 70px 1fr 80px; }
 }
+
+button.armed { background: var(--owes); color: #fff; border-color: var(--owes); }

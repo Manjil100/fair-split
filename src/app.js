@@ -46,9 +46,28 @@ $("person-form").addEventListener("submit", (event) => {
   input.focus();
 });
 
-function removePerson(name) {
+// Ask for a second click instead of confirm(), which some browsers and
+// embedded viewers block. Returns true when the action should go ahead.
+function confirmed(button, question) {
+  if (button.dataset.armed) return true;
+  const label = button.textContent;
+  button.dataset.armed = "1";
+  button.textContent = question;
+  button.classList.add("armed");
+  setTimeout(() => {
+    delete button.dataset.armed;
+    button.textContent = label;
+    button.classList.remove("armed");
+  }, 3000);
+  return false;
+}
+
+function removePerson(name, button) {
   const used = state.expenses.some((e) => e.paidBy === name || e.splitBetween.includes(name));
-  if (used && !confirm(`Remove ${name}? Expenses they paid for will be removed, and their shares split between the rest.`)) return;
+  if (used && !confirmed(button, "Remove?")) {
+    toast(`Expenses ${name} paid for will go, and their shares move to the rest.`);
+    return;
+  }
   const expenses = state.expenses
     .filter((e) => e.paidBy !== name)
     .map((e) => ({ ...e, splitBetween: e.splitBetween.filter((p) => p !== name) }))
@@ -95,7 +114,7 @@ function renderPeople() {
     ...state.people.map((name) =>
       el("li", {}, name,
         el("button", { type: "button", className: "icon", title: `Remove ${name}`,
-                       ariaLabel: `Remove ${name}`, textContent: "×", onclick: () => removePerson(name) })))
+                       ariaLabel: `Remove ${name}`, textContent: "×", onclick: (e) => removePerson(name, e.currentTarget) })))
   );
 }
 
@@ -180,12 +199,12 @@ $("share").addEventListener("click", async () => {
     await navigator.clipboard.writeText(link);
     toast("Link copied. Anyone with it sees this group.");
   } catch {
-    prompt("Copy this link:", link);
+    toast("Couldn't copy here. Try again from a normal browser tab.");
   }
 });
 
-$("reset").addEventListener("click", () => {
-  if (state.expenses.length && !confirm("Clear all people and expenses?")) return;
+$("reset").addEventListener("click", (event) => {
+  if (state.expenses.length && !confirmed(event.currentTarget, "Click again to clear")) return;
   setState({ people: [], expenses: [] });
 });
 

@@ -39,7 +39,16 @@ export function decode(text) {
   }
 }
 
-export function load(storage = globalThis.localStorage) {
+// Reading localStorage itself can throw (blocked cookies, sandboxed frames).
+function browserStorage() {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function load(storage = browserStorage()) {
   const fromLink = location.hash.startsWith("#g=") ? decode(location.hash.slice(3)) : null;
   if (fromLink) return fromLink;
   try {
@@ -49,7 +58,7 @@ export function load(storage = globalThis.localStorage) {
   }
 }
 
-export function save(state, storage = globalThis.localStorage) {
+export function save(state, storage = browserStorage()) {
   try {
     storage.setItem(KEY, JSON.stringify(state));
   } catch {
